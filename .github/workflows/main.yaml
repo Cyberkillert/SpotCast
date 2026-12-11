@@ -1,34 +1,53 @@
+
 name: Build & Release APK
 
 on:
+  # Automatically build when pushing a version tag
   push:
     tags:
       - 'v*'
 
+  # Enable manual execution from GitHub Actions
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
 jobs:
   build:
+    name: Build Signed APK & AAB
     runs-on: ubuntu-latest
 
     steps:
+      # Checkout source code
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
-      - name: Set up JDK
-        uses: actions/setup-java@v3
+      # Install Java 21
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
+          distribution: temurin
           java-version: '21'
           cache: gradle
 
+      # Decrypt Android signing keystore
       - name: Decrypt keystore
         run: |
-          gpg --batch --yes --passphrase "${{ secrets.GPG_PASSWORD }}" \
-              -o app/keystore/transfer-key.jks \
-              -d app/keystore/transfer-key.jks.gpg
+          mkdir -p app/keystore
+          gpg --batch --yes \
+            --passphrase "$GPG_PASSWORD" \
+            --pinentry-mode loopback \
+            -o app/keystore/transfer-key.jks \
+            -d app/keystore/transfer-key.jks.gpg
+        env:
+          GPG_PASSWORD: ${{ secrets.GPG_PASSWORD }}
 
+      # Set up Gradle
       - name: Setup Gradle
-        uses: gradle/gradle-build-action@v2
+        uses: gradle/actions/setup-gradle@v4
 
+      # Build signed APK
       - name: Build Signed APK
         run: ./gradlew assembleRelease
         env:
@@ -36,6 +55,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
 
+      # Build signed AAB
       - name: Build Signed App Bundle
         run: ./gradlew bundleRelease
         env:
@@ -43,12 +63,24 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
 
+      # Upload APK and AAB as workflow artifacts
+      - name: Upload APK & AAB Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Android-Release
+          path: |
+            app/build/outputs/apk/release/app-release.apk
+            app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 14
+
+      # Publish GitHub Release only when triggered by a version tag
       - name: Upload APK & AAB to GitHub Release
-        uses: softprops/action-gh-release@v1
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
         with:
           files: |
             app/build/outputs/apk/release/app-release.apk
             app/build/outputs/bundle/release/app-release.aab
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          
