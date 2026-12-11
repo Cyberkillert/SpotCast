@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_files_header">Shared files</string>
+    <string name="ui_files_header_count">Shared files · %1$d</string>
+    <string name="ui_empty_hint">Tap Upload, or share a file to this app, to get started.</string>
+    <string name="ui_empty_folder_title">This folder is empty</string>
+    <string name="ui_folder_label">Folder</string>
+    <string name="ui_refresh">Refresh</string>
+    <string name="ui_section_security">Security</string>
+    <string name="ui_section_folders">Shared folders</string>
+    <string name="ui_folders_summary">Folders that connected devices can browse and upload to.</string>
+    <string name="ui_no_shared_folders">No shared folders added yet.</string>
+    <string name="ui_add_folder">Add folder</string>
+    <string name="ui_remove_folder_desc">Remove folder</string>
+    <string name="ui_save">Save</string>
+    <string name="ui_remove">Remove</string>
+    <string name="ui_remove_password">Remove password</string>
+    <string name="ui_password">Password</string>
+    <string name="ui_folder_added">Shared folder added</string>
+    <string name="ui_folder_add_failed">Folder is already shared or could not be added</string>
+    <string name="ui_remove_folder_title">Remove %1$s?</string>
+    <string name="ui_remove_folder_message">This folder will no longer be available to connected devices. Files will not be deleted.</string>
+    <string name="ui_no_devices">No devices are currently connected.</string>
+    <string name="ui_access_blocked">Access blocked</string>
+    <string name="ui_allow_access">Allow</string>
+    <string name="ui_block_access">Block</string>
+    <string name="ui_device_blocked">Device access blocked</string>
+    <string name="ui_device_allowed">Device access allowed</string>
+    <string name="ui_folder_unreadable">Could not read this folder. Check the folder permission in Settings.</string>
+    <string name="ui_delete_folder_warning">Folders are deleted together with everything inside them.</string>
+    <string name="ui_delete_failed_n">%1$d item(s) could not be deleted.</string>
+    <string name="ui_some_uploads_failed">%1$d file(s) could not be uploaded.</string>
+    <string name="ui_folders_skipped">Folders can\'t be shared as a file, only files were included.</string>
+    <string name="ui_navigate_up">Back to parent folder</string>
+
+    <plurals name="ui_folders_count">
+        <item quantity="one">%d folder</item>
+        <item quantity="other">%d folders</item>
+    </plurals>
+    <plurals name="ui_files_count">
+        <item quantity="one">%d file</item>
+        <item quantity="other">%d files</item>
+    </plurals>
+</resources>

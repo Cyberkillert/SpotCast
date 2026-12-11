@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.TransferApp" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/tf_primary</item>
+        <item name="colorOnPrimary">@color/tf_on_primary</item>
+        <item name="colorPrimaryContainer">@color/tf_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/tf_on_primary_container</item>
+        <item name="colorPrimaryInverse">@color/tf_inverse_primary</item>
+
+        <item name="colorSecondary">@color/tf_secondary</item>
+        <item name="colorOnSecondary">@color/tf_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/tf_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/tf_on_secondary_container</item>
+
+        <item name="colorTertiary">@color/tf_tertiary</item>
+        <item name="colorOnTertiary">@color/tf_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/tf_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/tf_on_tertiary_container</item>
+
+        <item name="colorError">@color/tf_error</item>
+        <item name="colorOnError">@color/tf_on_error</item>
+        <item name="colorErrorContainer">@color/tf_error_container</item>
+        <item name="colorOnErrorContainer">@color/tf_on_error_container</item>
+
+        <item name="android:colorBackground">@color/tf_background</item>
+        <item name="colorOnBackground">@color/tf_on_background</item>
+        <item name="colorSurface">@color/tf_surface</item>
+        <item name="colorOnSurface">@color/tf_on_surface</item>
+        <item name="colorSurfaceVariant">@color/tf_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/tf_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/tf_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/tf_inverse_on_surface</item>
+        <item name="colorSurfaceDim">@color/tf_surface_dim</item>
+        <item name="colorSurfaceBright">@color/tf_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/tf_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/tf_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/tf_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/tf_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/tf_surface_container_highest</item>
+        <item name="colorOutline">@color/tf_outline</item>
+        <item name="colorOutlineVariant">@color/tf_outline_variant</item>
+
+        <!-- Edge-to-edge system bars; the app bar and window share the surface colour -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">@bool/tf_light_bars</item>
+        <item name="android:windowLightNavigationBar">@bool/tf_light_bars</item>
+
+        <!-- Contextual action bar (file selection) -->
+        <item name="windowActionModeOverlay">true</item>
+        <item name="actionModeStyle">@style/Widget.App.ActionMode</item>
+    </style>
+
+    <style name="Widget.App.ActionMode" parent="Widget.AppCompat.ActionMode">
+        <item name="background">?attr/colorSurfaceContainerHigh</item>
+        <item name="titleTextStyle">@style/TextAppearance.App.ActionModeTitle</item>
+    </style>
+
+    <style name="TextAppearance.App.ActionModeTitle" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="TextAppearance.App.SectionLabel" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:textColor">?attr/colorPrimary</item>
+    </style>
+
+</resources>

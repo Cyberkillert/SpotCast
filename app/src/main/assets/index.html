@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#050814">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>SpotCast</title>
+    <link rel="stylesheet" href="/assets/style.css">
+</head>
+
+<body>
+    <header>
+        <h1>
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h12M16 3l4 4-4 4"/><path d="M17 17H5M8 13l-4 4 4 4"/></svg>
+            </span>SpotCast
+        </h1>
+        <p>Manage your files wirelessly</p>
+        <button id="app-fs-toggle" class="theme-toggle-button app-fs-button" aria-label="Enter fullscreen" title="Fullscreen" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4"/></svg>
+        </button>
+        <button id="theme-toggle" class="theme-toggle-button" aria-label="Toggle theme">
+            <!-- Sun icon for light mode, Moon for dark mode -->
+            <span id="theme-icon">🌙</span>
+        </button>
+    </header>
+
+    <main>
+        <div id="stream-tabs" class="stream-tabs" role="tablist" aria-label="Stream media types" hidden>
+            <button type="button" class="stream-tab active" role="tab" data-stream-tab="photo-section" aria-selected="true">Photos</button>
+            <button type="button" class="stream-tab" role="tab" data-stream-tab="video-section" aria-selected="false">Videos</button>
+            <button type="button" class="stream-tab" role="tab" data-stream-tab="music-section" aria-selected="false">Music</button>
+        </div>
+        <div id="spotcast-tabs" class="spotcast-tabs" role="tablist" aria-label="Send or receive files">
+            <button type="button" class="spotcast-tab active" role="tab" data-spotcast-tab="upload-section" aria-selected="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Send
+            </button>
+            <button type="button" class="spotcast-tab" role="tab" data-spotcast-tab="files-section" aria-selected="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Receive
+            </button>
+        </div>
+        <section id="upload-section">
+            <div id="section-header-with-button" class="header-container">
+                <div><h2>Send</h2><p class="video-subtitle">Upload from this device to the shared folder.</p></div>
+                <span id="upload-summary" class="video-count" hidden></span>
+            </div>
+
+            <div id="drop-zone">
+                <div class="drop-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+                </div>
+                <p class="drop-title">Tap to choose or drop files</p>
+                <p class="drop-sub">Files and whole folders are supported</p>
+                <div class="upload-pickers" hidden><input type="file" id="file-input" multiple><input type="file" id="folder-input" webkitdirectory directory multiple aria-label="Choose folder"><input type="file" id="media-input" accept="image/*,video/*" multiple></div>
+            </div>
+
+            <div class="send-tiles">
+                <button type="button" class="send-tile" id="pick-files">
+                    <span class="tile-ico t-files"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5"/></svg></span>
+                    <span class="tile-label">Files</span>
+                </button>
+                <button type="button" class="send-tile" id="pick-folder">
+                    <span class="tile-ico t-folder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg></span>
+                    <span class="tile-label">Folder</span>
+                </button>
+                <button type="button" class="send-tile" id="pick-media">
+                    <span class="tile-ico t-media"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg></span>
+                    <span class="tile-label">Photos</span>
+                </button>
+                <button type="button" class="send-tile" id="paste-button" title="Paste text from clipboard as a file">
+                    <span class="tile-ico t-paste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1.5"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg></span>
+                    <span class="tile-label">Paste</span>
+                </button>
+            </div>
+
+            <button type="button" class="send-dest" id="dest-card" aria-haspopup="dialog">
+                <span class="dest-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg></span>
+                <span class="dest-text"><span class="dest-label">Save to</span><span id="dest-name" class="dest-name">Loading…</span></span>
+                <span class="dest-change" id="dest-change">Change<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+            </button>
+            <select id="upload-root-select" aria-label="Choose shared folder" hidden></select>
+
+            <div id="queue-head" class="queue-head" hidden>
+                <h3>Uploads</h3>
+                <button id="queue-clear" type="button">Clear finished</button>
+            </div>
+            <div id="upload-progress-container">
+                <!-- Upload progress items will be dynamically added here -->
+            </div>
+        </section>
+
+        <section id="video-section">
+            <div class="yt-toolbar">
+                <div class="yt-search">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                    <input id="video-search" type="search" placeholder="Search videos" autocomplete="off" aria-label="Search videos">
+                </div>
+            </div>
+            <div class="yt-chips" id="video-chips" role="tablist" aria-label="Sort videos">
+                <button type="button" class="yt-chip active" data-sort="recent">Recent</button>
+                <button type="button" class="yt-chip" data-sort="name">A–Z</button>
+                <button type="button" class="yt-chip" data-sort="size">Largest</button>
+            </div>
+            <div id="video-grid" class="video-grid"></div>
+            <p id="no-videos-message" class="no-videos-message">No videos found in the shared folder yet.</p>
+        </section>
+
+        <section id="photo-section">
+            <div id="photo-grid" class="media-grid"></div>
+            <p id="no-photos-message" class="no-videos-message">No photos found in the shared folder yet.</p>
+        </section>
+
+        <section id="music-section">
+            <div id="music-list" class="music-list"></div>
+            <p id="no-music-message" class="no-videos-message">No music found in the shared folder yet.</p>
+        </section>
+
+        <section id="files-section">
+            <div id="files-header-container" class="header-container">
+                <div><h2>Files</h2><p class="video-subtitle">Tap a file to share or download it.</p></div>
+                <div id="files-actions">
+                    <span id="files-count" class="video-count">0 files</span>
+                    <button id="download-all-zip-button" style="display: none;">Download All as Zip</button>
+                </div>
+            </div>
+
+            <div class="files-toolbar">
+                <div class="yt-search files-search">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                    <input id="file-search" type="search" placeholder="Search files" autocomplete="off" aria-label="Search files">
+                </div>
+                <button type="button" id="select-toggle" class="select-toggle">Select</button>
+                <label class="select-all" for="select-all-checkbox">
+                    <input type="checkbox" id="select-all-checkbox">
+                    <span>All</span>
+                </label>
+            </div>
+            <div class="yt-chips" id="file-chips" role="tablist" aria-label="Filter files">
+                <button type="button" class="yt-chip active" data-kind="all">All</button>
+                <button type="button" class="yt-chip" data-kind="image">Photos</button>
+                <button type="button" class="yt-chip" data-kind="video">Videos</button>
+                <button type="button" class="yt-chip" data-kind="audio">Music</button>
+                <button type="button" class="yt-chip" data-kind="doc">Documents</button>
+                <button type="button" class="yt-chip" data-kind="archive">Archives</button>
+                <button type="button" class="yt-chip" data-kind="other">Other</button>
+            </div>
+
+            <div id="file-list" class="file-list"></div>
+            <p id="no-files-message" style="display:none;">No files found in the shared folder.</p>
+        </section>
+    </main>
+
+    <div id="selection-bar" class="selection-bar" role="toolbar" aria-label="Selection actions" hidden>
+        <button id="sel-clear" type="button" class="sel-btn icon" aria-label="Done selecting" title="Done">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+        <div class="sel-info">
+            <span id="selection-count" class="selection-count" aria-live="polite">0/0</span>
+            <span id="selection-size" class="selection-size" hidden></span>
+        </div>
+        <button id="sel-all" type="button" class="sel-btn icon" aria-label="Select all" title="Select all">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>
+        </button>
+        <button id="sel-invert" type="button" class="sel-btn icon" aria-label="Invert selection" title="Invert selection">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/></svg>
+        </button>
+        <button id="sel-share" type="button" class="sel-btn" aria-label="Share selected">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+            <span>Share</span>
+        </button>
+        <button id="sel-delete" type="button" class="sel-btn danger" aria-label="Delete selected">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
+            <span>Delete</span>
+        </button>
+        <button id="sel-zip" type="button" class="sel-btn primary" aria-label="Download selected">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4"/><path d="M5 20h14"/></svg>
+            <span>Download</span>
+        </button>
+    </div>
+
+    <nav class="main-navbar" aria-label="Main navigation">
+        <button type="button" class="main-nav-button" data-view="stream" aria-pressed="false">
+            <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5-6-3.5Z" fill="currentColor"/></svg></span><span>Stream</span>
+        </button>
+        <button type="button" class="main-nav-button active" data-view="spotcast" aria-pressed="true">
+            <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h12M16 3l4 4-4 4"/><path d="M17 17H5M8 13l-4 4 4 4"/></svg></span><span>spotcast</span>
+        </button>
+    </nav>
+
+    <footer>
+        <p>spotcast</p>
+    </footer>
+
+    <div id="photo-viewer-overlay" class="photo-viewer-overlay" aria-hidden="true">
+        <div class="pv-topbar">
+            <button id="photo-viewer-close" class="pv-icon-btn" type="button" aria-label="Close gallery">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+            <div id="photo-viewer-counter" class="pv-counter" aria-live="polite"></div>
+            <div class="pv-actions">
+                <button id="pv-slideshow" class="pv-icon-btn" type="button" aria-label="Start slideshow" aria-pressed="false">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>
+                </button>
+                <button id="pv-info" class="pv-icon-btn" type="button" aria-label="Photo details">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg>
+                </button>
+                <button id="pv-zoom" class="pv-icon-btn" type="button" aria-label="Toggle zoom" aria-pressed="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M11 8v6M8 11h6"/></svg>
+                </button>
+                <button id="pv-fullscreen" class="pv-icon-btn" type="button" aria-label="Enter fullscreen" aria-pressed="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4"/></svg>
+                </button>
+                <a id="pv-download" class="pv-icon-btn" href="#" download aria-label="Download photo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>
+                </a>
+            </div>
+        </div>
+
+        <div id="pv-stage" class="pv-stage">
+            <button id="pv-prev" class="pv-nav pv-nav-prev" type="button" aria-label="Previous photo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+            </button>
+            <img id="pv-peek-prev" class="pv-peek" alt="" draggable="false" decoding="async">
+            <img id="pv-peek-next" class="pv-peek" alt="" draggable="false" decoding="async">
+            <img id="photo-viewer-image" alt="Photo preview" draggable="false">
+            <button id="pv-next" class="pv-nav pv-nav-next" type="button" aria-label="Next photo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+        </div>
+
+        <p id="photo-viewer-title"></p>
+        <div id="pv-filmstrip" class="pv-filmstrip" aria-label="Photo thumbnails"></div>
+    </div>
+
+    <div id="dest-overlay" class="sheet-overlay" aria-hidden="true">
+        <div class="sheet" role="dialog" aria-modal="true" aria-label="Choose destination">
+            <div class="sheet-grab" aria-hidden="true"></div>
+            <div class="dest-sheet-title">Save uploads to</div>
+            <div id="dest-options" class="sheet-actions"></div>
+        </div>
+    </div>
+
+    <div id="sheet-overlay" class="sheet-overlay" aria-hidden="true">
+        <div class="sheet" role="dialog" aria-modal="true" aria-label="File options">
+            <div class="sheet-grab" aria-hidden="true"></div>
+            <div class="sheet-head"><div id="sheet-thumb" class="file-thumb"></div><div class="sheet-head-text"><div id="sheet-name" class="sheet-name"></div><div id="sheet-meta" class="sheet-meta"></div></div></div>
+            <div id="sheet-actions" class="sheet-actions"></div>
+        </div>
+    </div>
+
+    <div id="info-overlay" class="modal-overlay">
+        <div class="modal-content info-dialog" role="dialog" aria-modal="true" aria-labelledby="info-title">
+            <div class="info-head">
+                <div id="info-thumb" class="file-thumb"></div>
+                <h3 id="info-title" class="info-title"></h3>
+            </div>
+            <dl id="info-list" class="info-list"></dl>
+            <div class="modal-buttons">
+                <button id="info-copy" type="button">Copy link</button>
+                <button id="info-close" type="button" class="info-primary">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Modal HTML -->
+    <div id="confirmation-modal-overlay" class="modal-overlay">
+        <div class="modal-content">
+            <p id="confirmation-modal-message"></p>
+            <div class="modal-checkbox-container">
+                <input type="checkbox" id="do-not-ask-again">
+                <label for="do-not-ask-again">Don't ask me again</label>
+            </div>
+            <div class="modal-buttons">
+                <button id="modal-confirm-button" class="delete-button">Delete</button>
+                <button id="modal-cancel-button">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="video-player-overlay" class="video-player-overlay" aria-hidden="true">
+        <div class="video-player-dialog" role="dialog" aria-modal="true" aria-label="Video player">
+            <div class="yt-player-wrap" id="yt-player-wrap">
+                <video id="network-video-player" playsinline preload="metadata">
+                    Your browser does not support HTML5 video playback.
+                </video>
+
+                <div class="yt-seek-hint left" id="yt-hint-left">−10s</div>
+                <div class="yt-seek-hint right" id="yt-hint-right">+10s</div>
+
+                <div class="yt-controls" id="yt-controls">
+                    <div class="yt-top">
+                        <button type="button" class="yt-btn" id="yt-minimize" aria-label="Minimize to mini player"></button>
+                        <div class="yt-top-title" id="yt-top-title"></div>
+                        <button type="button" class="yt-btn" id="yt-info" aria-label="Video details"></button>
+                        <button type="button" class="yt-btn" id="yt-settings-btn" aria-label="Player settings"></button>
+                        <button type="button" class="yt-btn" id="video-player-close" aria-label="Close video player"></button>
+                    </div>
+                    <div class="yt-center">
+                        <button type="button" class="yt-btn yt-skip" id="yt-back10" aria-label="Back 10 seconds"></button>
+                        <button type="button" class="yt-btn yt-play-big" id="yt-play" aria-label="Play or pause"></button>
+                        <button type="button" class="yt-btn yt-skip" id="yt-fwd10" aria-label="Forward 10 seconds"></button>
+                    </div>
+                    <div class="yt-bottom">
+                        <input id="yt-seek" class="yt-seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Seek">
+                        <div class="yt-bottom-row">
+                            <span id="yt-time" class="yt-time">0:00 / 0:00</span>
+                            <span class="yt-spacer"></span>
+                            <button type="button" class="yt-pill" id="yt-speed" aria-label="Playback speed">1×</button>
+                            <button type="button" class="yt-btn" id="yt-bgplay" aria-label="Background play" aria-pressed="false"></button>
+                            <button type="button" class="yt-btn" id="yt-fullscreen" aria-label="Fullscreen"></button>
+                        </div>
+                    </div>
+                    <div class="yt-settings" id="yt-settings" hidden></div>
+                </div>
+
+                <div class="yt-mini-ctrls">
+                    <button type="button" class="yt-btn yt-mini-expand" id="yt-mini-expand" aria-label="Expand player"></button>
+                    <button type="button" class="yt-btn yt-mini-close" id="yt-mini-close" aria-label="Close player"></button>
+                    <button type="button" class="yt-btn yt-mini-play" id="yt-mini-play" aria-label="Play or pause"></button>
+                </div>
+                <div class="yt-mini-progress"><span id="yt-mini-fill"></span></div>
+            </div>
+            <div class="yt-watch-info">
+                <h3 id="video-player-title" class="video-player-title">Now playing</h3>
+                <div id="video-player-meta" class="yt-watch-meta"></div>
+                <p class="yt-gesture-tip">Swipe up for fullscreen · swipe down to minimize · double-tap sides to skip 10s</p>
+            </div>
+            <div class="yt-upnext">
+                <h4>Up next</h4>
+                <div id="video-up-next" class="yt-upnext-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mini player (shown when the full player is minimized) -->
+    <div id="mini-player" class="mini-player" hidden>
+        <div class="mini-progress"><span id="mini-progress-fill"></span></div>
+        <button id="mini-open" class="mini-open" type="button" aria-label="Open music player">
+            <span class="mini-art" aria-hidden="true">
+                <span class="cover-img"></span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>
+                <span class="music-eq"><i></i><i></i><i></i></span>
+            </span>
+            <span class="mini-text">
+                <span id="mini-title" class="mini-title"></span>
+                <span id="mini-sub" class="mini-sub"></span>
+            </span>
+        </button>
+        <button id="mini-prev" class="mini-btn skip" type="button" aria-label="Previous track"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2.2v14H6zM19 5.8v12.4a.8.8 0 0 1-1.25.66L9.5 12.66a.8.8 0 0 1 0-1.32l8.25-6.2A.8.8 0 0 1 19 5.8Z"/></svg></button>
+        <button id="mini-toggle" class="mini-btn" type="button" aria-label="Play"></button>
+        <button id="mini-next" class="mini-btn skip" type="button" aria-label="Next track"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.8 5H18v14h-2.2zM5 5.8v12.4a.8.8 0 0 0 1.25.66l8.25-6.2a.8.8 0 0 0 0-1.32l-8.25-6.2A.8.8 0 0 0 5 5.8Z"/></svg></button>
+        <button id="mini-close" class="mini-btn" type="button" aria-label="Stop and close player">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+    </div>
+
+    <!-- Full music player -->
+    <div id="music-player-overlay" class="music-player-overlay" aria-hidden="true">
+        <div class="music-player" role="dialog" aria-modal="true" aria-label="Music player">
+            <div class="mp-topbar">
+                <button id="mp-minimize" class="mp-icon-btn" type="button" aria-label="Minimize player">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+                <div class="mp-topbar-title">Now playing</div>
+                <button id="mp-info" class="mp-icon-btn" type="button" aria-label="Track details">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg>
+                </button>
+                <button id="mp-close" class="mp-icon-btn" type="button" aria-label="Stop and close player">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
+            </div>
+
+            <div class="mp-art-wrap">
+                <div class="mp-art" aria-hidden="true">
+                    <span class="cover-img"></span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>
+                </div>
+            </div>
+
+            <div class="mp-meta">
+                <div id="mp-title" class="mp-title">Nothing playing</div>
+                <div id="mp-subtitle" class="mp-subtitle"></div>
+            </div>
+
+            <div class="mp-progress">
+                <input id="mp-seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Seek" disabled>
+                <div class="mp-times"><span id="mp-current">0:00</span><span id="mp-duration">0:00</span></div>
+            </div>
+
+            <div class="mp-controls">
+                <button id="mp-shuffle" class="mp-side-btn" type="button" aria-label="Shuffle" aria-pressed="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+                </button>
+                <button id="mp-prev" class="mp-skip-btn" type="button" aria-label="Previous track">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2.2v14H6zM19 5.8v12.4a.8.8 0 0 1-1.25.66L9.5 12.66a.8.8 0 0 1 0-1.32l8.25-6.2A.8.8 0 0 1 19 5.8Z"/></svg>
+                </button>
+                <button id="mp-toggle" class="mp-play-btn" type="button" aria-label="Play"></button>
+                <button id="mp-next" class="mp-skip-btn" type="button" aria-label="Next track">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.8 5H18v14h-2.2zM5 5.8v12.4a.8.8 0 0 0 1.25.66l8.25-6.2a.8.8 0 0 0 0-1.32l-8.25-6.2A.8.8 0 0 0 5 5.8Z"/></svg>
+                </button>
+                <button id="mp-repeat" class="mp-side-btn" type="button" aria-label="Repeat: off" aria-pressed="false" data-mode="off">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/assets/script.js" defer></script>
+
+</body>
+
+</html>

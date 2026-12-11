@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_connected_users"
+        android:title="Connected users"
+        app:actionLayout="@layout/action_connected_users"
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/action_qr"
+        android:title="@string/show_qr_code"
+        android:icon="@drawable/ic_qr_code"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/action_paste"
+        android:title="@string/paste_from_clipboard"
+        android:icon="@drawable/ic_paste"
+    app:showAsAction="ifRoom" />
+
+
+    <item
+        android:id="@+id/action_refresh"
+        android:title="@string/ui_refresh"
+        android:icon="@drawable/ic_refresh"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_settings"
+        android:title="@string/settings"
+        android:icon="@drawable/ic_settings"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_about"
+        android:title="@string/about"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_report_error"
+        android:title="@string/report_error_title"
+        />
+</menu>
