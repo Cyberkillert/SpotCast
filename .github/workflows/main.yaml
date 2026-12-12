@@ -39,8 +39,8 @@ jobs:
           gpg --batch --yes \
             --pinentry-mode loopback \
             --passphrase "$GPG_PASSWORD" \
-            --output app/keystore/transfer-key.jks \
-            --decrypt app/keystore/transfer-key.jks.gpg
+            --output app/keystore/release_key.jks \
+            --decrypt app/keystore/release_key.jks.gpg
         env:
           GPG_PASSWORD: ${{ secrets.GPG_PASSWORD }}
 
