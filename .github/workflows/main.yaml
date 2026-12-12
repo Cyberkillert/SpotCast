@@ -17,21 +17,29 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # Checkout source code
       - name: Checkout source
         uses: actions/checkout@v4
 
+      # Java setup
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
 
+      # Gradle setup
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+
+      # Android SDK setup
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
 
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
 
+      # Decrypt signing keystore
       - name: Decrypt signing keystore
         env:
           GPG_PASSWORD: ${{ secrets.GPG_PASSWORD }}
@@ -50,6 +58,9 @@ jobs:
 
           test -s app/keystore/release_key.jks
 
+          echo "Keystore decrypted successfully."
+
+      # Validate keystore
       - name: Validate signing keystore
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -65,6 +76,9 @@ jobs:
             -storepass "$KEYSTORE_PASSWORD" \
             -alias "$KEY_ALIAS"
 
+          echo "Keystore validation successful."
+
+      # Run tests and build APK
       - name: Run unit tests and build signed APK
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -77,33 +91,77 @@ jobs:
             testReleaseUnitTest \
             assembleRelease
 
+      # Verify generated APK
       - name: Verify APK
+        shell: bash
         run: |
           set -euo pipefail
 
-          APK="app/build/outputs/apk/release/app-release.apk"
+          echo "Searching for generated APK..."
 
-          test -s "$APK"
+          find app/build/outputs/apk \
+            -type f -name "*.apk" -print
 
-          echo "APK successfully generated:"
-          ls -lh "$APK"
+          APK_PATH=$(find app/build/outputs/apk \
+            -type f -name "*.apk" \
+            ! -name "*unaligned*" \
+            | sort | head -n 1)
 
-          apksigner verify --verbose "$APK"
+          if [ -z "$APK_PATH" ]; then
+            echo "ERROR: No APK found!"
+            echo "Available build output:"
+            find app/build/outputs -type f || true
+            exit 1
+          fi
 
+          echo "APK found: $APK_PATH"
+
+          ls -lh "$APK_PATH"
+
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+
+          if [ -z "$SDK" ]; then
+            echo "ERROR: Android SDK path not found."
+            exit 1
+          fi
+
+          echo "Searching for apksigner..."
+
+          APKSIGNER=$(find "$SDK/build-tools" \
+            -type f -name apksigner \
+            2>/dev/null | sort -V | tail -n 1)
+
+          if [ -z "$APKSIGNER" ]; then
+            echo "ERROR: apksigner not found."
+            exit 1
+          fi
+
+          echo "Using: $APKSIGNER"
+
+          echo "Verifying APK signature..."
+
+          "$APKSIGNER" verify --verbose "$APK_PATH"
+
+          echo "APK signature verified successfully."
+
+          echo "APK_PATH=$APK_PATH" >> "$GITHUB_ENV"
+
+      # Upload APK artifact
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: SpotCast-Android-Release
-          path: app/build/outputs/apk/release/app-release.apk
+          path: ${{ env.APK_PATH }}
           if-no-files-found: error
           retention-days: 30
 
+      # Publish GitHub Release
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
-          files: app/build/outputs/apk/release/app-release.apk
+          files: ${{ env.APK_PATH }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           
