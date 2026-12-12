@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   build:
-    name: Build Signed APK and AAB
+    name: Build Signed APK
     runs-on: ubuntu-latest
 
     steps:
@@ -37,7 +37,9 @@ jobs:
           GPG_PASSWORD: ${{ secrets.GPG_PASSWORD }}
         run: |
           set -euo pipefail
+
           test -n "$GPG_PASSWORD"
+
           mkdir -p app/keystore
 
           gpg --batch --yes \
@@ -54,6 +56,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           set -euo pipefail
+
           test -n "$KEYSTORE_PASSWORD"
           test -n "$KEY_ALIAS"
 
@@ -62,25 +65,36 @@ jobs:
             -storepass "$KEYSTORE_PASSWORD" \
             -alias "$KEY_ALIAS"
 
-      - name: Run unit tests and build APK and AAB
+      - name: Run unit tests and build signed APK
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          set -euo pipefail
+
           ./gradlew --no-daemon \
             testReleaseUnitTest \
-            assembleRelease \
-            bundleRelease
+            assembleRelease
 
+      - name: Verify APK
+        run: |
+          set -euo pipefail
 
-      - name: Upload APK and AAB artifacts
+          APK="app/build/outputs/apk/release/app-release.apk"
+
+          test -s "$APK"
+
+          echo "APK successfully generated:"
+          ls -lh "$APK"
+
+          apksigner verify --verbose "$APK"
+
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: SpotCast-Android-Release
-          path: |
-            app/build/outputs/apk/release/app-release.apk
-            app/build/outputs/bundle/release/app-release.aab
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -89,9 +103,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
-          files: |
-            app/build/outputs/apk/release/app-release.apk
-            app/build/outputs/bundle/release/app-release.aab
+          files: app/build/outputs/apk/release/app-release.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           
