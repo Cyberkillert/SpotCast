@@ -73,18 +73,35 @@ jobs:
             assembleRelease \
             bundleRelease
 
+      
       - name: Verify APK signature
+        shell: bash
         run: |
           set -euo pipefail
 
           APK="app/build/outputs/apk/release/app-release.apk"
-          test -s "$APK"
 
-          APKSIGNER="$(find "$ANDROID_HOME/build-tools" \
-            -type f -name apksigner | sort -V | tail -n 1)"
+          echo "Checking APK..."
+          if [ ! -s "$APK" ]; then
+            echo "ERROR: APK not found: $APK"
+            find app/build/outputs/apk -type f -print || true
+            exit 1
+          fi
 
-          test -n "$APKSIGNER"
+          echo "Locating apksigner..."
+          APKSIGNER="$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" \
+            -type f -name apksigner 2>/dev/null | sort -V | tail -n 1)"
+
+          if [ -z "$APKSIGNER" ]; then
+            echo "ERROR: apksigner not found"
+            ls -R "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" || true
+            exit 1
+          fi
+
+          echo "Verifying APK signature..."
           "$APKSIGNER" verify --verbose "$APK"
+
+          echo "APK signature verification successful!"
 
       - name: Verify AAB
         run: |
