@@ -50,10 +50,13 @@ jobs:
           test -s app/keystore/transfer-key.jks
           echo "Keystore decrypted successfully"
 
+            # Fix Gradle wrapper permissions
+      - name: Make Gradle wrapper executable
+        run: chmod +x gradlew
+
       # Set up Gradle
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
-
       # Build signed APK
       - name: Build Signed APK
         run: ./gradlew assembleRelease
