@@ -7,32 +7,38 @@ on:
       - 'v*'
 
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Release version (example: v1.0.1)'
+        required: true
+        type: string
+        default: 'v1.0.1'
 
 permissions:
   contents: write
 
 jobs:
   build:
-    name: Build and Sign APK
+    name: Build, Sign and Publish APK
     runs-on: ubuntu-latest
 
     steps:
-      # 1. Checkout source
-      - name: Checkout source
+      # 1. Checkout source code
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       # 2. Setup Java
-      - name: Set up JDK 21
+      - name: Setup Java 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
 
       # 3. Setup Gradle
-      - name: Set up Gradle
+      - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      # 4. Configure Android SDK licenses
+      # 4. Accept Android SDK licenses
       - name: Configure Android SDK
         shell: bash
         run: |
@@ -45,22 +51,23 @@ jobs:
             exit 1
           fi
 
+          set +o pipefail
           yes | "$SDKMANAGER" --licenses || true
+          set -o pipefail
 
           "$SDKMANAGER" --licenses
 
-      # 5. Gradle wrapper
-      - name: Make Gradle wrapper executable
+      # 5. Make Gradle executable
+      - name: Grant Gradle permission
         run: chmod +x gradlew
 
-      # 6. Decrypt keystore
-      - name: Decrypt signing keystore
+      # 6. Decrypt release keystore
+      - name: Decrypt release keystore
+        shell: bash
         env:
           GPG_PASSWORD: ${{ secrets.GPG_PASSWORD }}
         run: |
           set -euo pipefail
-
-          test -n "$GPG_PASSWORD"
 
           mkdir -p app/keystore
 
@@ -75,15 +82,13 @@ jobs:
           echo "Keystore decrypted successfully."
 
       # 7. Validate keystore
-      - name: Validate signing keystore
+      - name: Validate release keystore
+        shell: bash
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           set -euo pipefail
-
-          test -n "$KEYSTORE_PASSWORD"
-          test -n "$KEY_ALIAS"
 
           keytool -list \
             -keystore app/keystore/release_key.jks \
@@ -91,35 +96,45 @@ jobs:
             -alias "$KEY_ALIAS"
 
       # 8. Run tests and build APK
-      - name: Run unit tests and build APK
+      - name: Run tests and build release APK
         run: |
-          set -euo pipefail
-
           ./gradlew --no-daemon \
             testReleaseUnitTest \
             assembleRelease
 
-      # 9. Sign APK
-      - name: Sign Release APK
+      # 9. Find and sign APK
+      - name: Sign release APK
+        shell: bash
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        shell: bash
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           set -euo pipefail
 
           UNSIGNED_APK="app/build/outputs/apk/release/app-release-unsigned.apk"
           SIGNED_APK="app/build/outputs/apk/release/app-release.apk"
 
-          test -s "$UNSIGNED_APK"
-          test -s "app/keystore/release_key.jks"
+          if [ ! -s "$UNSIGNED_APK" ]; then
+            echo "ERROR: Unsigned APK not found: $UNSIGNED_APK"
+            find app/build/outputs/apk -type f -name "*.apk" -print || true
+            exit 1
+          fi
 
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" \
-            -type f -name apksigner \
-            | sort -V | tail -n 1)
+            -type f -name apksigner | sort -V | tail -n 1)
 
-          test -n "$APKSIGNER"
+          ZIPALIGN=$(find "$ANDROID_HOME/build-tools" \
+            -type f -name zipalign | sort -V | tail -n 1)
+
+          if [ -z "$APKSIGNER" ] || [ -z "$ZIPALIGN" ]; then
+            echo "ERROR: apksigner or zipalign not found"
+            exit 1
+          fi
+
+          ALIGNED_APK="app/build/outputs/apk/release/app-release-aligned.apk"
+
+          "$ZIPALIGN" -f -p 4 "$UNSIGNED_APK" "$ALIGNED_APK"
 
           "$APKSIGNER" sign \
             --ks app/keystore/release_key.jks \
@@ -127,37 +142,34 @@ jobs:
             --ks-pass env:KEYSTORE_PASSWORD \
             --key-pass env:KEY_PASSWORD \
             --out "$SIGNED_APK" \
-            "$UNSIGNED_APK"
+            "$ALIGNED_APK"
 
           test -s "$SIGNED_APK"
 
-          echo "APK signed successfully."
+          echo "Signed APK created: $SIGNED_APK"
 
       # 10. Verify APK signature
-      - name: Verify APK Signature
+      - name: Verify APK signature
         shell: bash
         run: |
           set -euo pipefail
 
           APK="app/build/outputs/apk/release/app-release.apk"
 
-          test -s "$APK"
-
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" \
-            -type f -name apksigner \
-            | sort -V | tail -n 1)
+            -type f -name apksigner | sort -V | tail -n 1)
 
-          test -n "$APKSIGNER"
+          if [ ! -s "$APK" ]; then
+            echo "ERROR: Signed APK missing"
+            exit 1
+          fi
 
-          "$APKSIGNER" verify \
-            --verbose \
-            --print-certs \
-            "$APK"
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
 
-          echo "APK signature verified successfully."
+          echo "APK signature verification successful."
 
-      # 11. Upload ZIP artifact
-      - name: Upload APK artifact
+      # 11. Upload APK artifact
+      - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
           name: SpotCast-Android-Release
@@ -165,16 +177,41 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      # 12. Publish direct APK download
+      # 12. Determine release tag
+      - name: Determine release tag
+        id: release_info
+        shell: bash
+        env:
+          INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            TAG="$INPUT_RELEASE_TAG"
+          else
+            TAG="$REF_NAME"
+          fi
+
+          if [[ ! "$TAG" =~ ^v[0-9]+(\.[0-9]+){1,2}([.-][A-Za-z0-9.-]+)?$ ]]; then
+            echo "ERROR: Invalid release tag: $TAG"
+            echo "Use a version such as v1.0.1"
+            exit 1
+          fi
+
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Release tag: $TAG"
+
+      # 13. Publish GitHub Release
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          name: SpotCast ${{ github.ref_name }}
-          tag_name: ${{ github.ref_name }}
+          name: SpotCast ${{ steps.release_info.outputs.tag }}
+          tag_name: ${{ steps.release_info.outputs.tag }}
+          target_commitish: ${{ github.sha }}
           generate_release_notes: true
-          files: |
-            app/build/outputs/apk/release/app-release.apk
+          files: app/build/outputs/apk/release/app-release.apk
           fail_on_unmatched_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
