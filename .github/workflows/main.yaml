@@ -7,7 +7,7 @@ on:
     tags:
       - 'v*'
 
-  # Enable manual execution from GitHub Actions
+  # Enable manual execution
   workflow_dispatch:
 
 permissions:
@@ -35,13 +35,20 @@ jobs:
       - name: Decrypt keystore
         run: |
           mkdir -p app/keystore
+
           gpg --batch --yes \
-            --passphrase "$GPG_PASSWORD" \
             --pinentry-mode loopback \
-            -o app/keystore/transfer-key.jks \
-            -d app/keystore/transfer-key.jks.gpg
+            --passphrase "$GPG_PASSWORD" \
+            --output app/keystore/transfer-key.jks \
+            --decrypt app/keystore/transfer-key.jks.gpg
         env:
           GPG_PASSWORD: ${{ secrets.GPG_PASSWORD }}
+
+      # Verify keystore
+      - name: Verify keystore
+        run: |
+          test -s app/keystore/transfer-key.jks
+          echo "Keystore decrypted successfully"
 
       # Set up Gradle
       - name: Setup Gradle
@@ -53,7 +60,7 @@ jobs:
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
 
       # Build signed AAB
       - name: Build Signed App Bundle
@@ -61,7 +68,7 @@ jobs:
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
 
       # Upload APK and AAB as workflow artifacts
       - name: Upload APK & AAB Artifacts
@@ -74,7 +81,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      # Publish GitHub Release only when triggered by a version tag
+      # Publish GitHub Release only for version tags
       - name: Upload APK & AAB to GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
@@ -84,3 +91,4 @@ jobs:
             app/build/outputs/bundle/release/app-release.aab
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          
