@@ -2,12 +2,10 @@
 name: Build & Release APK
 
 on:
-  # Automatically build when pushing a version tag
   push:
     tags:
       - 'v*'
 
-  # Enable manual execution
   workflow_dispatch:
 
 permissions:
@@ -25,7 +23,7 @@ jobs:
 
       # Install Java 21
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
@@ -47,16 +45,17 @@ jobs:
       # Verify keystore
       - name: Verify keystore
         run: |
-          test -s app/keystore/transfer-key.jks
+          test -s app/keystore/release_key.jks
           echo "Keystore decrypted successfully"
 
-            # Fix Gradle wrapper permissions
+      # Fix Gradle wrapper permissions
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
 
       # Set up Gradle
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
+
       # Build signed APK
       - name: Build Signed APK
         run: ./gradlew assembleRelease
@@ -64,6 +63,13 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+
+      # Verify APK signature
+      - name: Verify APK
+        run: |
+          APK="app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          $ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/apksigner verify --verbose "$APK"
 
       # Build signed AAB
       - name: Build Signed App Bundle
@@ -73,11 +79,11 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
 
-      # Upload APK and AAB as workflow artifacts
+      # Upload APK & AAB artifacts
       - name: Upload APK & AAB Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: Android-Release
+          name: SpotCast-Android-Release
           path: |
             app/build/outputs/apk/release/app-release.apk
             app/build/outputs/bundle/release/app-release.aab
