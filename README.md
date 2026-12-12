@@ -59,7 +59,7 @@ Imagine you need to transfer a file between your laptop and desktop — but you 
 2. [from Google play!](https://play.google.com/store/apps/details?id=com.matanh.transfer) - new
 
 #### Other ways
-Directly from [github releases](https://github.com/matan-h/Transfer/releases) (and you can also point Obtainium to this link.)
+Directly from [github releases](https://github.com/Cyberkillert/SpotCast/releases/) (and you can also point Obtainium to this link.)
 
 ## Getting Started
 
