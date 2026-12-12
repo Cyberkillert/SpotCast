@@ -63,7 +63,7 @@ Directly from [github releases](https://github.com/Cyberkillert/SpotCast/release
 
 ## Getting Started
 
-1. Install and open Transfer on your Android device.
+1. Install and open spotcast on your Android device.
 2. Grant necessary permissions and select a folder you wish to share (suggestion: create a new folder called `Storage` in your home directory).
 3. Tap "Start Server."
 4. The app will display an IP address (e.g., `http://192.168.1.X:8000`).
