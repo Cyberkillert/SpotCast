@@ -49,14 +49,8 @@ Imagine you need to transfer a file between your laptop and desktop — but you 
     * **Paste**: Paste text from your phone’s clipboard directly into a new `.txt` file in the shared folder with a single tap.
 
 ## How to get the app
-#### Recommended ways:
-1. from [IzzyOnDroid](https://apt.izzysoft.de/fdroid/index/apk/com.matanh.transfer) (use an F-Droid client like Neo Store, Droid-ify, or add IzzyOnDroid repo.)
-
-  <a href="https://apt.izzysoft.de/fdroid/index/apk/com.matanh.transfer">
-    <img alt="Get it on IzzyOnDroid" src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroidButtonGreyBorder_nofont.png" height="54">
-  </a>
-
-2. [from Google play!](https://play.google.com/store/apps/details?id=com.matanh.transfer) - new
+#### pages:
+[website](https://cyberkillert.github.io/SpotCast/) (and you can also point Obtainium to this link.)
 
 #### Other ways
 Directly from [github releases](https://github.com/Cyberkillert/SpotCast/releases/) (and you can also point Obtainium to this link.)
