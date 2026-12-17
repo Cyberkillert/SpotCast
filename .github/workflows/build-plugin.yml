@@ -6,20 +6,27 @@ push:
 tags:
 - 'v*'
 
+permissions:
+contents: read
+
 jobs:
 build:
+name: Build FFmpeg Android Plugin
 runs-on: ubuntu-latest
 
 steps:
+  # 1. Checkout source
   - name: Checkout repository
     uses: actions/checkout@v4
 
+  # 2. Setup Java
   - name: Setup Java 17
     uses: actions/setup-java@v4
     with:
       distribution: temurin
       java-version: '17'
 
+  # 3. Setup Android SDK and accept licenses
   - name: Setup Android SDK
     uses: android-actions/setup-android@v3
     with:
@@ -27,49 +34,84 @@ steps:
       log-accepted-android-sdk-licenses: false
       packages: platform-tools
 
-  - name: Install build dependencies
+  # 4. Install FFmpeg build dependencies
+  - name: Install build tools
     run: |
       sudo apt-get update
-      sudo apt-get install -y nasm pkg-config make
+      sudo apt-get install -y \
+        nasm \
+        pkg-config \
+        make \
+        yasm \
+        build-essential \
+        git \
+        wget \
+        unzip
 
+  # 5. Install Android NDK
   - name: Install Android NDK
     run: |
       sdkmanager --install "ndk;27.2.12479018"
+
       echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
       echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
 
-  - name: Verify Android NDK
+  # 6. Verify Android SDK and NDK
+  - name: Verify Android environment
     run: |
-      test -d "$ANDROID_NDK_HOME"
-      echo "NDK installed: $ANDROID_NDK_HOME"
+      echo "Android SDK: $ANDROID_HOME"
+      echo "Android NDK: $ANDROID_NDK_HOME"
 
-  - name: Build FFmpeg for Android arm64
+      test -d "$ANDROID_HOME"
+      test -d "$ANDROID_NDK_HOME"
+
+      "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/clang" --version
+
+  # 7. Build FFmpeg
+  - name: Build FFmpeg for Android ARM64
     run: |
       chmod +x ./scripts/build-ffmpeg.sh
       ./scripts/build-ffmpeg.sh
 
+  # 8. Setup Gradle
   - name: Setup Gradle
     uses: gradle/actions/setup-gradle@v4
     with:
       gradle-version: '8.10.2'
 
+  # 9. Build Android plugin APK
   - name: Build plugin APK
-    run: gradle assembleDebug --no-daemon
-
-  - name: Find APK
-    id: apk
     run: |
-      APK=$(find . -type f -path "*/build/outputs/apk/debug/*.apk" | head -n 1)
+      gradle assembleDebug --no-daemon
+
+  # 10. Locate generated APK
+  - name: Find APK
+    id: find-apk
+    shell: bash
+    run: |
+      set -euo pipefail
+
+      APK=$(find . -type f \
+        -path "*/build/outputs/apk/debug/*.apk" \
+        -not -name "*-androidTest.apk" \
+        | head -n 1)
+
       if [ -z "$APK" ]; then
-        echo "ERROR: APK not found"
+        echo "ERROR: APK not found!"
+        echo "Available APK files:"
+        find . -type f -name "*.apk" || true
         exit 1
       fi
-      echo "path=$APK" >> "$GITHUB_OUTPUT"
-      echo "Found APK: $APK"
 
+      echo "Found APK: $APK"
+      echo "apk_path=$APK" >> "$GITHUB_OUTPUT"
+
+  # 11. Upload APK artifact
   - name: Upload FFmpeg plugin APK
     uses: actions/upload-artifact@v4
     with:
       name: spotcast-ffmpeg-plugin
-      path: ${{ steps.apk.outputs.path }}
+      path: ${{ steps.find-apk.outputs.apk_path }}
       if-no-files-found: error
+      compression-level: 0
+      retention-days: 30
