@@ -1,0 +1,42 @@
+{
+  "apps": [
+    {
+      "id": "spotcast",
+      "name": "SpotCast",
+      "developer": "Cyber",
+      "shortDesc": "Transfer files wirelessly. No cables, no cloud.",
+      "description": "Wireless File Sharing:\nTransfer files between Android, Windows, macOS, iOS, and Smart TVs over your local Wi-Fi network. No USB cables, cloud storage, or complicated SMB configuration required.\n\nLocal File Server:\nTurn your Android device into a temporary wireless file server. Access shared files from any device using a web browser and a simple local IP address.\n\nFast File Transfers:\nUpload and download files directly over your local network. Supports large files, thousands of files, and fast folder browsing with optimized directory listings and cached thumbnails.\n\nMulti-Folder Sharing:\nShare multiple folders and browse their contents through the Android app or web interface. Generate direct links and QR codes to open specific folders.\n\nSecurity & Privacy:\nControl device access with Allow/Deny permission requests. Optionally protect your server with a password. Your files stay on your local network instead of being uploaded to cloud services.\n\nMedia Streaming:\nStream images, videos, and music directly from your shared folders.\n\nIn-App File Management:\nBrowse shared files, upload files from your phone, and create text files by pasting clipboard content.\n\nCommand-Line Support:\nUse curl to upload and download files directly from your device using HTTP commands.\n\nAutomatic Network Updates:\nAutomatically update the server IP address when your Wi-Fi network changes.",
+      "icon": "icons/spotcast.png",
+      "screenshots": [
+        "screenshots/spotcast0.png",
+        "screenshots/spotcast1.png",
+        "screenshots/spotcast2.png",
+        "screenshots/spotcast3.png",
+        "screenshots/spotcast4.png",
+        "screenshots/spotcast5.png",
+        "screenshots/spotcast6.png",
+        "screenshots/spotcast7.png",
+        "screenshots/spotcast8.png",
+        "screenshots/spotcast9.png",
+        "screenshots/spotcast10.png",
+        "screenshots/spotcast11.png"
+      ],
+      "version": "1.0.0",
+      "download": "https://github.com/Cyberkillert/SpotCast/releases/latest",
+      "size": "Check release",
+      "android": "Android 11+",
+      "whatsNew": "Initial release with wireless LAN file sharing, multi-folder support, QR and folder links, media streaming, and optimized file browsing.",
+      "updated": "2026-12-31",
+      "website": "https://cyberkillert.github.io/SpotCast/",
+      "source": "https://github.com/Cyberkillert/SpotCast",
+      "license": "MIT",
+      "platforms": [
+        "Android",
+        "Windows",
+        "macOS",
+        "iOS",
+        "Smart TV"
+      ]
+    }
+  ]
+}
