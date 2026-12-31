@@ -22,7 +22,7 @@
         "fastlane/metadata/android/en-US/images/phoneScreenshots/spotcast11.png"
       ],
       "version": "1.0.0",
-      "download": "https://github.com/Cyberkillert/SpotCast/releases/latest",
+      "download": "https://github.com/Cyberkillert/SpotCast/releases/download/v1.0/app-release.apk",
       "size": "5.23 MB",
       "android": "Android 11+",
       "whatsNew": "Initial release with wireless LAN file sharing, multi-folder support, QR and folder links, media streaming, and optimized file browsing.",
