@@ -17,9 +17,9 @@
         "fastlane/metadata/android/en-US/images/phoneScreenshots/07.png",
         "fastlane/metadata/android/en-US/images/phoneScreenshots/08.png",
         "fastlane/metadata/android/en-US/images/phoneScreenshots/09.png",
-        "fastlane/metadata/android/en-US/images/phoneScreenshots/10.png",
-        "fastlane/metadata/android/en-US/images/phoneScreenshots/11.png",
-        "fastlane/metadata/android/en-US/images/phoneScreenshots/12.png"
+        "fastlane/metadata/android/en-US/images/phoneScreenshots/010.png",
+        "fastlane/metadata/android/en-US/images/phoneScreenshots/011.png",
+        "fastlane/metadata/android/en-US/images/phoneScreenshots/012.png"
       ],
       "version": "1.0.0",
       "download": "https://github.com/Cyberkillert/SpotCast/releases/download/v1.0/app-release.apk",
