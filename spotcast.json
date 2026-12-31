@@ -29,7 +29,7 @@
       "updated": "2026-12-31",
       "website": "https://cyberkillert.github.io/SpotCast/",
       "source": "https://github.com/Cyberkillert/SpotCast",
-      "license": "MIT",
+      "license": "GPL-3.0",
       "platforms": [
         "Android",
         "Windows",
